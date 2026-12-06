@@ -1,0 +1,11 @@
+# R session files
+.Rhistory
+.RData
+.Rproj.user/
+Rplots.pdf
+
+# Simulated data (large) and generated figures
+data/
+figures/
+
+.DS_Store

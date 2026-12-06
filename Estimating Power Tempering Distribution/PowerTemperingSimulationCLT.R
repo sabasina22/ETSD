@@ -1,111 +1,46 @@
-# Proposition 2: 
-#                         D
-# we have       aX_a ----------->  PTS_alpha(q,eta) 
-#                      a --> 0+
+################################################################################
+# Proposition 2, power tempering case, with the CLT shortcut.
+# (See PowerTemperingSimulation.R for the setting.)
 #
-# a>0 
-# X_a ~ DTS_alpha(  q_{1/a},    a^{-alpha} eta) 
-# q_{1/a} = q(ax)
+# For very small a, X_a is a sum of thousands of jumps per draw. Here that sum
+# is replaced by its normal approximation (BetaPrimeTempering_SimCLT), so the
+# jumps never have to be simulated one by one.
 #
-###############################################################################
-###############################################################################
-###############################################################################
-# Simulation from PTS_alpha(q, eta) 
-# here we simulate from power tempering distribution in which 
-#  q, tempering function is 
-#                   1
-#     q(x) = ------------ int_0^infty e^{-xs} s^{pho -1} (1+s)^{-beta-rho} ds  
-#              B(rho, beta)
-#
-#Parameters: 
-#     alpha: 
-#     beta: 
-#     rho: 
-#     beta > alpha   and    rho > 0 
-#
-###############################################################################
-###############################################################################
-
-
-
-# parameters: 
-#       alpha = 0.5
-#       c = 1
-#       ell = 1 
-#       mu = 0
-#
-# Rosinski measure: 
-#       R(dx) = c*(alpha+ell+1)*(alpha+ell)*(1+|x|)^(-2-alpha-ell)(dx)
-################################################################################
-# 
-# 
-#
-#
-################################################################################
-################################################################################
-#simulation from Poisson-Tweedie (DTS) 
-# c_q: ess sup of q(x) 
-# alpha: location parameter  
-# a: is form q(x) = exp(-xa) 
-# eta: a constant in levy measure ( M = eta q(x) x^{-1-alpha} dx)
-
-
-
-################################################################################
-################################################################################
-################################################################################
-################################################################################
+# Output, data_dir/simulatedDataPower75_CLT.RData:
+#   All_sim_CLT[[1]][[k]] : replicate k (5000 symmetric draws)
+#   alpha, a, ell, c_ts   : the settings used
 ################################################################################
 
-
-
-t1 = proc.time() 
-source('BetaPrimeTemperingSimCLT.r')
-# #BetaPrimeTempering_Sim(alpha0, beta0, rho0, eta0, c_q))
-
-
-alphaa <- c(0.75)
-aa <- c(0.00001)
-
-PTS_sim_CLT <- list() 
-All_sim_CLT <- list() 
-
-p <- 1
-for(i in alphaa){ 
-  for(j in aa){
-    
-    elll <- 5
-    betaa <-  i + 1   
-    rhoo <-  elll + 1 
-    etaa <- 1 * ( i + elll + 1 ) * (i + elll )  * j^(-1 * i) * beta(rhoo, betaa)
-    c_qq <- 1
-    
-    for(k in 1:1){
-      
-      #BetaPrimeTempering_Sim(alpha0, beta0, rho0, eta0, c_q, s0, n0)
-      out <- BetaPrimeTempering_SimCLT(i, betaa, rhoo, etaa, c_qq, j, 10000)
-      
-      DTS <- out
-      
-      DTS <- DTS * j
-      PTS_sim_CLT[[k]] <- DTS[1:5000] - DTS[5001:10000]
-    }
-    
-    
-    All_sim_CLT[[p]] <- PTS_sim_CLT
-    p = p + 1
+## Find the repository root (the folder holding R/setup.R) and load the shared
+## code. Works when R's working directory is the repo or any folder inside it.
+etsd_root <- local({
+  d <- normalizePath(getwd())
+  while (!file.exists(file.path(d, "R", "setup.R"))) {
+    if (dirname(d) == d) stop("Set the working directory to the ETSD repository.")
+    d <- dirname(d)
   }
-}
+  d
+})
+source(file.path(etsd_root, "R", "setup.R"))
 
-t2 = proc.time()
+set.seed(2023)
 
-###############################################################################
-# save the data 
-setwd("/Users/ssaba3/Library/CloudStorage/GoogleDrive-sina9saba99@gmail.com/My Drive/Research/DTS/Research/Programming/DTS Distributions/Beta Prime Tempering")
-save.image("simulatedDataPower75_CLT.RData")
+alpha <- 0.75
+a     <- 0.00001
+c_ts  <- 1
+ell   <- 5          # needs rho = ell + 1 > 2 - alpha for a finite variance
+n_rep <- 1
+n_dts <- 10000
 
+par <- power_ts_dts_params(alpha, ell, c_ts, a)
 
+t1 <- proc.time()
+All_sim_CLT <- list(lapply(seq_len(n_rep), function(k) {
+  out <- BetaPrimeTempering_SimCLT(alpha, par$beta, par$rho, par$eta,
+                                   c_q = 1, s0 = a, n0 = n_dts)
+  symmetrize(a * out)
+}))
+t2 <- proc.time()
 
-
-
-
+save(All_sim_CLT, alpha, a, ell, c_ts,
+     file = data_path("simulatedDataPower75_CLT.RData"))
