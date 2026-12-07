@@ -1,9 +1,9 @@
 ################################################################################
-# Density of the CLT-shortcut samples (PowerTemperingSimulationCLT.R) against
+# Density of the CLT-shortcut samples (simulate_power_clt.R) against
 # their limit PowTS(alpha, c, ell).
 #
 # Input:  All_sim_CLT and its settings from simulatedDataPower75_CLT.RData
-# Output: pdf_power_alpha75CLT.png in fig_dir
+# Output: pdf_power_alpha75CLT in output/figures/{png,pdf}
 ################################################################################
 
 ## Find the repository root (the folder holding R/setup.R) and load the shared
@@ -20,7 +20,7 @@ source(file.path(etsd_root, "R", "setup.R"))
 library(SymTS)
 
 clt <- new.env()
-load(data_path("simulatedDataPower75_CLT.RData"), envir = clt)
+load(sim_path("simulatedDataPower75_CLT.RData"), envir = clt)
 # Files written by the current simulation script store their settings; for the
 # older thesis file fall back to the values it was run with.
 alpha <- if (exists("alpha", clt, inherits = FALSE)) clt$alpha else 0.75
@@ -41,4 +41,4 @@ pdf_clt <- plot_density_comparison(
   linetypes = "solid")
 pdf_clt
 
-save_fig(pdf_clt, sprintf("pdf_power_alpha%sCLT.png", alpha_tag(alpha)))
+save_fig(pdf_clt, sprintf("pdf_power_alpha%sCLT", alpha_tag(alpha)))

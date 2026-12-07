@@ -4,8 +4,10 @@
 .Rproj.user/
 Rplots.pdf
 
-# Simulated data (large) and generated figures
-data/
-figures/
+# Simulated data (large), test results and figures: keep the output/ folders
+# (via their .gitkeep files) but not what the scripts write into them
+output/**
+!output/**/
+!output/**/.gitkeep
 
 .DS_Store

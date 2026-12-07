@@ -1,6 +1,6 @@
 ################################################################################
 # Earlier version of the power tempering experiment (see
-# "Estimating Power Tempering Distribution/PowerTemperingSimulation.R"),
+# scripts/power_tempering/simulate_power.R),
 # with smaller scales a = 1e-3, 1e-4, 1e-5 and one replicate per setting.
 #
 # Result: DTS_sim, a 5000 x 9 matrix; column k holds the symmetrised draws of

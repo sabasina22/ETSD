@@ -1,5 +1,5 @@
 ################################################################################
-# Checks of the Poisson-Tweedie draws of SimulationTweedie.R, per (alpha, a):
+# Checks of the Poisson-Tweedie draws of simulate_tweedie.R, per (alpha, a):
 #   jumps     : expected number of jumps per draw of X_a, eta * l_plus
 #   algorithm : how DTS::rdts draws Lambda, F1 or F2, whichever accepts more
 #               often (the same choice as sample_lambdas() in DTS's src/dts.cpp)
@@ -26,7 +26,7 @@ source(file.path(etsd_root, "R", "setup.R"))
 
 set.seed(2023)
 
-alphas  <- c(0.25, 0.5, 0.75)    # as in SimulationTweedie.R
+alphas  <- c(0.25, 0.5, 0.75)    # as in simulate_tweedie.R
 as      <- c(0.5, 0.1, 0.01, 0.0001)
 c_ts    <- 1
 ell     <- 0.5

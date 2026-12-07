@@ -1,6 +1,6 @@
 ################################################################################
 # Exploratory checks for the power tempering case (see
-# "Estimating Power Tempering Distribution/PowerTemperingSimulation.R").
+# scripts/power_tempering/simulate_power.R).
 #
 #   1. One replicate of a X_a for alpha = 0.75, a = 1e-4: its density against
 #      the limit PowTS(alpha, c = 1, ell = 1).

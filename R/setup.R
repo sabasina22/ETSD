@@ -4,12 +4,20 @@
 #
 #   * loads the packages every script needs
 #   * sources the helper functions in R/
-#   * defines where simulated data (.RData) and figures are read and written
+#   * defines where output is read and written:
 #
-# Data and figures default to data/ and figures/ inside the repository. To use
+#     output/
+#     ├── simulations/   simulated draws (.RData), from scripts/*/simulate_*.R
+#     ├── results/       goodness-of-fit p-values and tables (.RData), from test_*.R
+#     └── figures/
+#         ├── png/       density and QQ plots as PNG
+#         └── pdf/       the same plots as PDF (vector graphics, for LaTeX)
+#
+# output/ sits inside the repository; the files in it are git-ignored. To use
 # other folders (for example the Google Drive thesis folders), set these in
-# ~/.Renviron and restart R:
-#   ETSD_DATA_DIR="~/path/to/data"
+# ~/.Renviron and restart R. ETSD_FIG_DIR overrides only the figures,
+# ETSD_OUTPUT_DIR the rest:
+#   ETSD_OUTPUT_DIR="~/path/to/output"
 #   ETSD_FIG_DIR="~/path/to/Thesis_Final/pictures"
 ################################################################################
 
@@ -29,10 +37,16 @@ for (helper in c("dts_params.R", "beta_prime_clt.R",
 }
 rm(helper)
 
-data_dir <- path.expand(Sys.getenv("ETSD_DATA_DIR", file.path(etsd_root, "data")))
-fig_dir  <- path.expand(Sys.getenv("ETSD_FIG_DIR",  file.path(etsd_root, "figures")))
-dir.create(data_dir, showWarnings = FALSE, recursive = TRUE)
-dir.create(fig_dir,  showWarnings = FALSE, recursive = TRUE)
+output_dir  <- path.expand(Sys.getenv("ETSD_OUTPUT_DIR", file.path(etsd_root, "output")))
+sim_dir     <- file.path(output_dir, "simulations")
+results_dir <- file.path(output_dir, "results")
+fig_dir     <- path.expand(Sys.getenv("ETSD_FIG_DIR", file.path(output_dir, "figures")))
+for (d in c(sim_dir, results_dir, file.path(fig_dir, c("png", "pdf")))) {
+  dir.create(d, showWarnings = FALSE, recursive = TRUE)
+}
+rm(d)
 
-data_path <- function(file) file.path(data_dir, file)
-fig_path  <- function(file) file.path(fig_dir, file)
+sim_path    <- function(file) file.path(sim_dir, file)
+result_path <- function(file) file.path(results_dir, file)
+# `name` without extension; format is "png" or "pdf".
+fig_path    <- function(name, format) file.path(fig_dir, format, paste0(name, ".", format))

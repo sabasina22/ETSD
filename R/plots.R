@@ -92,7 +92,9 @@ plot_qq_comparison <- function(samples, labels, qfun, limit_sample, limit_lab, d
     ylab("")
 }
 
-# Fixed size, so the PNGs no longer depend on the size of the plot pane.
-save_fig <- function(plot, file, width = 12, height = 5, dpi = 300) {
-  ggsave(fig_path(file), plot, width = width, height = height, dpi = dpi)
+# Saves `plot` as fig_dir/png/<name>.png and fig_dir/pdf/<name>.pdf, with a
+# fixed size so the files do not depend on the size of the plot pane.
+save_fig <- function(plot, name, width = 12, height = 5, dpi = 300) {
+  ggsave(fig_path(name, "png"), plot, width = width, height = height, dpi = dpi)
+  ggsave(fig_path(name, "pdf"), plot, width = width, height = height)
 }

@@ -1,12 +1,12 @@
 ################################################################################
 # Proposition 2, power tempering case, with the CLT shortcut.
-# (See PowerTemperingSimulation.R for the setting.)
+# (See simulate_power.R for the setting.)
 #
 # For very small a, X_a is a sum of thousands of jumps per draw. Here that sum
 # is replaced by its normal approximation (BetaPrimeTempering_SimCLT), so the
 # jumps never have to be simulated one by one.
 #
-# Output, data_dir/simulatedDataPower75_CLT.RData:
+# Output, output/simulations/simulatedDataPower75_CLT.RData:
 #   All_sim_CLT[[1]][[k]] : replicate k (5000 symmetric draws)
 #   alpha, a, ell, c_ts   : the settings used
 ################################################################################
@@ -43,4 +43,4 @@ All_sim_CLT <- list(lapply(seq_len(n_rep), function(k) {
 t2 <- proc.time()
 
 save(All_sim_CLT, alpha, a, ell, c_ts,
-     file = data_path("simulatedDataPower75_CLT.RData"))
+     file = sim_path("simulatedDataPower75_CLT.RData"))
